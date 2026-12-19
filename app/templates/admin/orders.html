@@ -1,0 +1,33 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Order &amp; Refund Management — RIVO Admin{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:14px;">Order &amp; Refund Management</h1>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Order ID</th><th>Date</th><th>Status</th><th>Payment</th><th>Total</th><th>Refund Action</th></tr></thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td><strong>{{ o.order_number }}</strong></td>
+                <td>{{ o.created_at.strftime('%d %b %Y') }}</td>
+                <td><span class="stock-pill {% if o.order_status == 'Cancelled' %}out-stock{% else %}in-stock{% endif %}">{{ o.order_status }}</span></td>
+                <td>{{ o.payment_status }}</td>
+                <td>{{ o.total_amount | inr }}</td>
+                <td class="admin-actions-cell">
+                    {% if o.refund_status %}
+                    <form method="post" action="{{ url_for('admin.manage_refund', order_number=o.order_number) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" name="action" value="approve" class="btn btn-sm btn-outline">Approve Refund</button>
+                    </form>
+                    {% else %}
+                    <span class="section-subtitle">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; padding:20px;">No orders found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container" style="max-width: 780px;">
+        <div class="auth-card" style="text-align:center; margin-bottom:22px;">
+            <span class="hero-badge">Order Placed Successfully</span>
+            <h1 class="section-title" style="color:var(--purple-900); margin-top:8px;">Thank you for shopping with RIVO!</h1>
+            <p class="section-subtitle" style="margin-top:6px;">
+                Order ID: <strong>{{ order.order_number }}</strong> &bull;
+                Tracking ID: <code>{{ order.tracking_id }}</code>
+            </p>
+            <p class="section-subtitle">
+                Payment: <strong>{{ order.payment_status }}</strong> &bull;
+                Arriving by <strong>{{ order.estimated_delivery.strftime('%d %B %Y') if order.estimated_delivery else '3–5 business days' }}</strong>
+                (Expected between 10 AM and 2 PM &bull; Estimated delivery in 3–5 days)
+            </p>
+            <div style="display:flex; gap:12px; justify-content:center; margin-top:20px; flex-wrap:wrap;">
+                <a href="{{ url_for('main.orders') }}" class="btn btn-primary">View My Orders</a>
+                <a href="{{ url_for('main.product_list') }}" class="btn btn-outline">Continue Shopping</a>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <h3>Delivery Address</h3>
+            <p style="white-space:pre-line; margin:8px 0 18px;">{{ order.address_snapshot }}</p>
+            <h3>Ordered Items</h3>
+            <table class="specs-table" style="margin-top:10px;">
+                {% for item in order.items %}
+                <tr>
+                    <th>{{ item.product_name }} (&times;{{ item.quantity }})</th>
+                    <td>{{ item.total_price | inr }}</td>
+                </tr>
+                {% endfor %}
+                <tr><th>Subtotal</th><td>{{ order.subtotal | inr }}</td></tr>
+                {% if order.discount_amount and order.discount_amount > 0 %}
+                <tr><th>Coupon Discount ({{ order.coupon_code }})</th><td style="color:var(--success);">-{{ order.discount_amount | inr }}</td></tr>
+                {% endif %}
+                <tr><th>Delivery Charges</th><td>{% if order.shipping_fee == 0 %}FREE{% else %}{{ order.shipping_fee | inr }}{% endif %}</td></tr>
+                <tr><th>Final Payable Amount</th><td><strong>{{ order.total_amount | inr }}</strong></td></tr>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

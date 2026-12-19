@@ -1,0 +1,36 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Banner Management — RIVO Admin{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:14px;">Banner Management</h1>
+<form method="post" class="auth-card" style="margin-bottom:20px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="create">
+    <div class="form-group"><label class="form-label">Banner Title *</label><input type="text" name="title" class="form-control" required></div>
+    <div class="form-group"><label class="form-label">Description</label><input type="text" name="description" class="form-control"></div>
+    <div class="form-group"><label class="form-label">Target URL</label><input type="text" name="target_url" value="/products" class="form-control"></div>
+    <button type="submit" class="btn btn-primary btn-sm">Add Banner</button>
+</form>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Title</th><th>Target</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for b in banners %}
+            <tr>
+                <td><strong>{{ b.title }}</strong></td>
+                <td>{{ b.target_url }}</td>
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="banner_id" value="{{ b.id }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align:center; padding:20px;">No banners yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

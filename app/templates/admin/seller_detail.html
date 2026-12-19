@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ seller.shop_name }} — Seller Details{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container" style="max-width: 780px;">
+        <div class="section-header">
+            <h1 class="section-title">{{ seller.shop_name }}</h1>
+            <a href="{{ url_for('admin.manage_sellers') }}" class="text-link">&larr; Back to Sellers</a>
+        </div>
+
+        <div class="auth-card">
+            <table class="specs-table" style="margin-bottom:20px;">
+                <tr><th>Seller Name</th><td>{{ seller.user.full_name }}</td></tr>
+                <tr><th>Email</th><td>{{ seller.user.email }}</td></tr>
+                <tr><th>Mobile</th><td>{{ seller.user.mobile_number or 'N/A' }}</td></tr>
+                <tr><th>Shop Name</th><td>{{ seller.shop_name }}</td></tr>
+                <tr><th>Description</th><td>{{ seller.shop_description or 'N/A' }}</td></tr>
+                <tr><th>Business Address</th><td>{{ seller.business_address }} — {{ seller.pin_code }}</td></tr>
+                <tr><th>Approval Status</th><td><strong>{{ seller.approval_status | title }}</strong></td></tr>
+                {% if seller.rejection_reason %}
+                <tr><th>Rejection Reason</th><td style="color:var(--danger);">{{ seller.rejection_reason }}</td></tr>
+                {% endif %}
+            </table>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                <form method="post" action="{{ url_for('admin.approve_seller', seller_id=seller.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-primary">Approve Seller</button>
+                </form>
+
+                <form method="post" action="{{ url_for('admin.reject_seller', seller_id=seller.id) }}" style="display:flex; gap:8px; flex:1;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="text" name="reason" placeholder="Rejection reason" class="form-control" required>
+                    <button type="submit" class="btn btn-danger">Reject Seller</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

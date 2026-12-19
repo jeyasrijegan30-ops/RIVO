@@ -1,0 +1,28 @@
+{% extends "seller/base_seller.html" %}
+{% block title %}Order {{ order.order_number }} — RIVO Seller{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:18px;">Fulfil Order {{ order.order_number }}</h1>
+<div class="auth-card" style="margin-bottom:18px;">
+    <p style="white-space:pre-line;"><strong>Delivery Destination:</strong><br>{{ order.address_snapshot }}</p>
+    <form method="post" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="order_status" class="form-control" style="width:auto;">
+            {% for st in ['Order Confirmed', 'Processing', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered'] %}
+            <option value="{{ st }}" {% if order.order_status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="courier_partner" value="{{ order.courier_partner }}" class="form-control" style="max-width:260px;" placeholder="Courier / Tracking Info">
+        <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+    </form>
+</div>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Product</th><th>Qty</th><th>Total</th></tr></thead>
+        <tbody>
+            {% for item in seller_items %}
+            <tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>{{ item.total_price | inr }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

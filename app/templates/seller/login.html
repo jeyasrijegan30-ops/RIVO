@@ -1,0 +1,19 @@
+{% extends "seller/base_portal.html" %}
+{% block title %}Seller Login — RIVO{% endblock %}
+{% block content %}
+<section class="auth-section">
+    <div class="container auth-container">
+        <div class="auth-card">
+            <h1 class="auth-title">RIVO Seller Login</h1>
+            <p class="auth-subtitle">Sign in to manage your shop, products, and orders.</p>
+            <form method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group"><label class="form-label">Email Address</label><input type="email" name="email" class="form-control" required></div>
+                <div class="form-group"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In to Seller Portal</button>
+            </form>
+            <p class="auth-footer-text">New seller? <a href="{{ url_for('seller.register') }}">Register your shop</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

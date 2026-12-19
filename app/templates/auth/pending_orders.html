@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Pending Orders — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">Pending Orders</h1>
+            <a href="{{ url_for('auth.account') }}" class="text-link">&larr; Back to Dashboard</a>
+        </div>
+        {% if orders %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Order ID</th><th>Date</th><th>Status</th><th>Total</th><th></th></tr></thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>{{ o.order_number }}</strong></td>
+                        <td>{{ o.created_at.strftime('%d %b %Y') }}</td>
+                        <td><span class="stock-pill in-stock">{{ o.order_status }}</span></td>
+                        <td><strong>{{ o.total_amount | inr }}</strong></td>
+                        <td><a href="{{ url_for('main.order_detail', order_number=o.order_number) }}" class="btn btn-sm btn-outline">View Details</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="package" class="icon-lg"></i>
+            <h3>No pending orders</h3>
+            <p>You don't have any active orders right now.</p>
+            <a href="{{ url_for('main.product_list') }}" class="btn btn-primary">Explore Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

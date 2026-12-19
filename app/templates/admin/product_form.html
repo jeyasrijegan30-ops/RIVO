@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{% if product %}Edit Product{% else %}Add Product{% endif %} — RIVO Admin{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="container" style="max-width: 780px;">
+        <div class="section-header">
+            <h1 class="section-title">{% if product %}Edit Product{% else %}Add New Product{% endif %}</h1>
+            <a href="{{ url_for('admin.dashboard') }}" class="text-link">&larr; Back to Dashboard</a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="auth-card">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label">Product Name *</label>
+                <input type="text" name="name" value="{{ product.name if product else '' }}" class="form-control" required>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">SKU *</label>
+                    <input type="text" name="sku" value="{{ product.sku if product else '' }}" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Stock Quantity *</label>
+                    <input type="number" name="stock_quantity" value="{{ product.stock_quantity if product else 10 }}" min="0" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select name="category_id" class="form-control" required>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {% if product and product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Brand *</label>
+                    <select name="brand_id" class="form-control" required>
+                        {% for b in brands %}
+                        <option value="{{ b.id }}" {% if product and product.brand_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="form-label">Original Price (₹) *</label>
+                    <input type="number" step="1" min="0" name="price" value="{{ product.price if product else '' }}" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Discounted Price (₹)</label>
+                    <input type="number" step="1" min="0" name="discounted_price" value="{{ product.discounted_price if product and product.discounted_price else '' }}" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea name="description" rows="4" class="form-control" required>{{ product.description if product else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Specifications (one "Key: Value" per line)</label>
+                <textarea name="specifications" rows="4" class="form-control" placeholder="Battery: 40 Hours&#10;Weight: 250g">{{ product.specifications if product and product.specifications else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Upload Product Images (multiple allowed)</label>
+                <input type="file" name="images" multiple accept=".png,.jpg,.jpeg,.webp" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_active" {% if not product or product.is_active %}checked{% endif %}>
+                    <span>Active (visible in store)</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                {% if product %}Save Changes{% else %}Create Product{% endif %}
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

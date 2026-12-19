@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}My Orders — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">My Orders</h1>
+                <p class="section-subtitle">Track shipments, view details, or cancel eligible orders</p>
+            </div>
+            <a href="{{ url_for('main.product_list') }}" class="btn btn-outline btn-sm">Continue Shopping</a>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+            {% for key, label in [('all', 'All Orders'), ('pending', 'Pending'), ('processing', 'Processing'), ('shipped', 'Shipped'), ('delivered', 'Delivered'), ('cancelled', 'Cancelled')] %}
+            <a href="{{ url_for('main.orders', status=key) }}" class="cat-link {% if status_filter == key %}active{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+        {% if orders %}
+        <div style="display:flex; flex-direction:column; gap:18px;">
+            {% for o in orders %}
+            {% set first_item = o.items[0] if o.items else None %}
+            <div class="auth-card" style="padding:20px;">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--gray-200); padding-bottom:12px; margin-bottom:14px;">
+                    <div>
+                        <strong>Order ID: {{ o.order_number }}</strong>
+                        <div class="section-subtitle">Placed on {{ o.created_at.strftime('%d %b %Y') }} &bull; Tracking ID: <code>{{ o.tracking_id or 'Pending' }}</code></div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span class="stock-pill {% if o.order_status == 'Cancelled' %}out-stock{% else %}in-stock{% endif %}">{{ o.order_status }}</span>
+                        <div class="section-subtitle" style="margin-top:4px;">{{ o.payment_status }}</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        {% if first_item and first_item.product %}
+                        <img src="{{ url_for('static', filename=first_item.product.primary_image_url or 'images/fallback.svg') }}" alt="{{ first_item.product_name }}" style="width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid var(--gray-200);">
+                        {% endif %}
+                        <div>
+                            <strong>{{ first_item.product_name if first_item else 'Order Items' }}</strong>
+                            {% if o.items|length > 1 %}<span class="section-subtitle">+ {{ o.items|length - 1 }} more item(s)</span>{% endif %}
+                            <div class="section-subtitle">
+                                Qty: {{ o.items|sum(attribute='quantity') }} &bull; Total: <strong>{{ o.total_amount | inr }}</strong>
+                                {% if o.estimated_delivery and o.order_status != 'Cancelled' %}
+                                &bull; Arriving by {{ o.estimated_delivery.strftime('%d %B %Y') }} (10 AM – 2 PM)
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <a href="{{ url_for('main.order_detail', order_number=o.order_number) }}" class="btn btn-sm btn-outline">View Details</a>
+                        <a href="{{ url_for('main.track_order', order_number=o.order_number) }}" class="btn btn-sm btn-primary">Track Order</a>
+                        {% if o.order_status in ['Order Placed', 'Order Confirmed', 'Processing', 'Packed'] %}
+                        <button type="button" class="btn btn-sm btn-danger open-cancel-btn" data-order="{{ o.order_number }}">Cancel Order</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="package" class="icon-lg"></i>
+            <h3>No orders yet</h3>
+            <a href="{{ url_for('main.product_list') }}" class="btn btn-primary">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Cancel Order Modal -->
+<div class="modal-backdrop" id="cancelOrderModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-header">
+            <h2>Cancel Order</h2>
+            <button type="button" class="modal-close" onclick="document.getElementById('cancelOrderModal').hidden=true">&times;</button>
+        </div>
+        <p class="modal-subtitle">Please select a reason for cancelling <strong id="cancelOrderNum"></strong>:</p>
+        <form method="post" id="cancelOrderForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <select name="reason" class="form-control" required>
+                    <option value="Ordered by mistake">Ordered by mistake</option>
+                    <option value="Found a better price">Found a better price</option>
+                    <option value="Delivery taking too long">Delivery taking too long</option>
+                    <option value="Changed my mind">Changed my mind</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('cancelOrderModal').hidden=true">Keep Order</button>
+                <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.querySelectorAll('.open-cancel-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const num = btn.dataset.order;
+        document.getElementById('cancelOrderNum').textContent = num;
+        document.getElementById('cancelOrderForm').action = `/orders/${num}/cancel`;
+        document.getElementById('cancelOrderModal').hidden = false;
+    });
+});
+</script>
+{% endblock %}

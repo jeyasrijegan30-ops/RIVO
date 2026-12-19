@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Categories &amp; Brands — RIVO Admin{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">Categories &amp; Brands</h1>
+            <a href="{{ url_for('admin.dashboard') }}" class="text-link">&larr; Back to Products</a>
+        </div>
+
+        <div class="reviews-grid">
+            <div class="auth-card">
+                <h2>Add Category</h2>
+                <form method="post" style="margin-top: 14px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_category">
+                    <div class="form-group">
+                        <label class="form-label">Category Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Lucide Icon Name</label>
+                        <input type="text" name="icon" value="tag" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Category</button>
+                </form>
+                <ul class="footer-list" style="margin-top: 20px; color: var(--gray-700);">
+                    {% for c in categories %}<li>{{ c.name }} ({{ c.slug }})</li>{% endfor %}
+                </ul>
+            </div>
+
+            <div class="auth-card">
+                <h2>Add Brand</h2>
+                <form method="post" style="margin-top: 14px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add_brand">
+                    <div class="form-group">
+                        <label class="form-label">Brand Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Brand</button>
+                </form>
+                <ul class="footer-list" style="margin-top: 20px; color: var(--gray-700);">
+                    {% for b in brands %}<li>{{ b.name }} ({{ b.slug }})</li>{% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

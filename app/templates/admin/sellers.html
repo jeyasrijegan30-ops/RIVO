@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Seller Management — RIVO Admin{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Seller Management</h1>
+                <p class="section-subtitle">Review, approve, or reject seller applications</p>
+            </div>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">&larr; Admin Dashboard</a>
+        </div>
+
+        <div class="categories-grid" style="margin-bottom:24px;">
+            <div class="stat-box"><strong>{{ total_sellers }}</strong><span>Total Sellers</span></div>
+            <div class="stat-box"><strong>{{ pending_sellers }}</strong><span>Pending Sellers</span></div>
+            <div class="stat-box"><strong>{{ approved_sellers }}</strong><span>Approved Sellers</span></div>
+            <div class="stat-box"><strong>{{ rejected_sellers }}</strong><span>Rejected Sellers</span></div>
+        </div>
+
+        <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+            <input type="search" name="q" value="{{ q }}" placeholder="Search by name, email, or shop name" class="form-control" style="max-width:300px;">
+            <select name="status" class="form-control" style="width:auto;">
+                <option value="all" {% if status == 'all' %}selected{% endif %}>All Statuses</option>
+                <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="approved" {% if status == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        </form>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Seller Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Shop Name</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sellers %}
+                    <tr>
+                        <td><strong>{{ s.user.full_name }}</strong></td>
+                        <td>{{ s.user.email }}</td>
+                        <td>{{ s.user.mobile_number or 'N/A' }}</td>
+                        <td>{{ s.shop_name }}</td>
+                        <td>{{ s.created_at.strftime('%d %b %Y') if s.created_at else '' }}</td>
+                        <td>
+                            <span class="stock-pill {% if s.approval_status == 'approved' %}in-stock{% else %}out-stock{% endif %}">
+                                {{ s.approval_status | title }}
+                            </span>
+                        </td>
+                        <td class="admin-actions-cell">
+                            <a href="{{ url_for('admin.seller_detail', seller_id=s.id) }}" class="btn btn-sm btn-outline">View Details</a>
+                            {% if s.approval_status != 'approved' %}
+                            <form method="post" action="{{ url_for('admin.approve_seller', seller_id=s.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" style="text-align:center; padding:20px;">No sellers found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

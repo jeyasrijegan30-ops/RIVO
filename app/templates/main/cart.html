@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">Shopping Cart</h1>
+            <a href="{{ url_for('main.product_list') }}" class="btn btn-outline btn-sm">Continue Shopping</a>
+        </div>
+        {% if items %}
+        <div class="reviews-grid">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Product</th><th>Unit Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td style="display:flex; gap:12px; align-items:center;">
+                                <img src="{{ url_for('static', filename=item.product.primary_image_url or 'images/fallback.svg') }}" alt="{{ item.product.name }}" style="width:56px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--gray-200);">
+                                <div>
+                                    <a href="{{ url_for('main.product_detail', slug=item.product.slug) }}"><strong>{{ item.product.name }}</strong></a>
+                                    <div class="section-subtitle">{{ item.product.brand.name }} &bull; {{ item.variant_info }}</div>
+                                </div>
+                            </td>
+                            <td>{{ item.product.effective_price | inr }}</td>
+                            <td>
+                                <div class="inline-stock-form">
+                                    <form method="post" action="{{ url_for('main.update_cart_item', item_key=item.key) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="quantity" value="{{ item.quantity - 1 }}">
+                                        <button type="submit" class="btn btn-sm btn-outline" aria-label="Decrease quantity">&minus;</button>
+                                    </form>
+                                    <span style="min-width:24px; text-align:center; font-weight:700;">{{ item.quantity }}</span>
+                                    <form method="post" action="{{ url_for('main.update_cart_item', item_key=item.key) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="quantity" value="{{ item.quantity + 1 }}">
+                                        <button type="submit" class="btn btn-sm btn-outline" aria-label="Increase quantity" {% if item.quantity >= item.product.stock_quantity %}disabled{% endif %}>+</button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td><strong>{{ (item.product.effective_price * item.quantity) | inr }}</strong></td>
+                            <td>
+                                <form method="post" action="{{ url_for('main.remove_cart_item', item_key=item.key) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="auth-card">
+                <h2>Cart Summary ({{ total_items }} item{{ 's' if total_items != 1 else '' }})</h2>
+                <table class="specs-table" style="margin: 14px 0;">
+                    <tr><th>MRP Total</th><td>{{ mrp_total | inr }}</td></tr>
+                    {% if product_discount > 0 %}
+                    <tr><th>Product Discount</th><td style="color:var(--success);">-{{ product_discount | inr }}</td></tr>
+                    {% endif %}
+                    <tr><th>Subtotal</th><td>{{ subtotal | inr }}</td></tr>
+                    {% if coupon_discount > 0 %}
+                    <tr><th>Coupon ({{ coupon_code }})</th><td style="color:var(--success);">-{{ coupon_discount | inr }}</td></tr>
+                    {% endif %}
+                    <tr><th>Delivery Charges</th><td>{% if shipping == 0 %}FREE{% else %}{{ shipping | inr }}{% endif %}</td></tr>
+                    <tr><th>Final Total</th><td><strong>{{ total | inr }}</strong></td></tr>
+                </table>
+                <form method="post" action="{{ url_for('main.apply_coupon') }}" style="display:flex; gap:8px; margin-bottom:14px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="text" name="coupon_code" value="{{ coupon_code }}" placeholder="Coupon code (try RIVO10)" class="form-control">
+                    <button type="submit" class="btn btn-sm btn-outline">Apply</button>
+                </form>
+                <a href="{{ url_for('main.checkout') }}" class="btn btn-primary btn-lg btn-block">Proceed to Checkout</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="shopping-cart" class="icon-lg"></i>
+            <h3>Your RIVO cart is empty</h3>
+            <p>Explore our 1,300+ products and add items to your cart.</p>
+            <a href="{{ url_for('main.product_list') }}" class="btn btn-primary">Continue Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

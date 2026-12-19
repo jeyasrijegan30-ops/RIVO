@@ -1,0 +1,32 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Customer Management — RIVO Admin{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:14px;">Customer Management</h1>
+<form method="get" style="display:flex; gap:10px; margin-bottom:16px;">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search customers by name or email" class="form-control" style="max-width:300px;">
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+</form>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for c in customers %}
+            <tr>
+                <td><strong>{{ c.full_name }}</strong></td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.mobile_number or 'N/A' }}</td>
+                <td><span class="stock-pill {% if c.is_active %}in-stock{% else %}out-stock{% endif %}">{% if c.is_active %}Active{% else %}Suspended{% endif %}</span></td>
+                <td>
+                    <form method="post" action="{{ url_for('admin.toggle_customer_active', user_id=c.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline">{% if c.is_active %}Suspend{% else %}Reactivate{% endif %}</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center; padding:20px;">No customers found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

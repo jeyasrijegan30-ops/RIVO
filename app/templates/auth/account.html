@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}My Account Dashboard — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container catalog-layout">
+        <!-- Customer Dashboard Sidebar -->
+        <aside class="filters-sidebar">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--purple-100);">
+                {% if current_user.profile_image %}
+                <img src="{{ url_for('static', filename=current_user.profile_image) }}" alt="Profile" class="profile-avatar" style="width:48px; height:48px;">
+                {% else %}
+                <div class="profile-avatar-placeholder" style="width:48px; height:48px; font-size:1.1rem;">{{ current_user.full_name[0]|upper }}</div>
+                {% endif %}
+                <div>
+                    <strong style="color:var(--purple-900);">{{ current_user.full_name }}</strong>
+                    <div class="section-subtitle" style="font-size:0.78rem;">{{ current_user.email }}</div>
+                </div>
+            </div>
+            <ul class="sidebar-link-list" style="gap:10px;">
+                <li><a href="{{ url_for('auth.account') }}"><strong>Dashboard</strong></a></li>
+                <li><a href="{{ url_for('auth.pending_orders') }}">Pending Orders</a></li>
+                <li><a href="#edit-account">Edit Account</a></li>
+                <li><a href="{{ url_for('main.orders') }}">My Orders</a></li>
+                <li><a href="{{ url_for('auth.addresses') }}">Manage Addresses</a></li>
+                <li><a href="#change-password">Change Password</a></li>
+                <li><a href="#delete-account" style="color:var(--danger);">Delete Account</a></li>
+                <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <div class="catalog-main" style="display:flex; flex-direction:column; gap:24px;">
+            <div class="auth-card">
+                <h1 class="auth-title">Welcome, {{ current_user.full_name }}</h1>
+                <p class="auth-subtitle" style="margin-bottom:0;">
+                    Username: <strong>{{ current_user.username or 'Not set' }}</strong> &bull;
+                    Mobile: <strong>{{ current_user.mobile_number or 'Not set' }}</strong> &bull;
+                    Member since {{ current_user.created_at.strftime('%d %b %Y') if current_user.created_at else 'N/A' }}
+                </p>
+            </div>
+
+            <!-- Edit Account -->
+            <div class="auth-card" id="edit-account">
+                <h2 style="font-size:1.25rem; color:var(--purple-900); margin-bottom:14px;">Edit Account</h2>
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {{ profile_form.hidden_tag() }}
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            {{ profile_form.full_name.label(class="form-label") }}
+                            {{ profile_form.full_name(class="form-control") }}
+                            {% for error in profile_form.full_name.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            {{ profile_form.email.label(class="form-label") }}
+                            {{ profile_form.email(class="form-control") }}
+                            {% for error in profile_form.email.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            {{ profile_form.mobile_number.label(class="form-label") }}
+                            {{ profile_form.mobile_number(class="form-control") }}
+                            {% for error in profile_form.mobile_number.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            {{ profile_form.profile_image.label(class="form-label") }}
+                            {{ profile_form.profile_image(class="form-control") }}
+                        </div>
+                    </div>
+                    <button type="submit" name="submit_profile" value="1" class="btn btn-primary">Save Profile Changes</button>
+                </form>
+            </div>
+
+            <!-- Change Password -->
+            <div class="auth-card" id="change-password">
+                <h2 style="font-size:1.25rem; color:var(--purple-900); margin-bottom:14px;">Change Password</h2>
+                <form method="post" novalidate>
+                    {{ password_form.hidden_tag() }}
+                    <div class="form-group">
+                        {{ password_form.current_password.label(class="form-label") }}
+                        {{ password_form.current_password(class="form-control") }}
+                        {% for error in password_form.current_password.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            {{ password_form.new_password.label(class="form-label") }}
+                            {{ password_form.new_password(class="form-control") }}
+                            {% for error in password_form.new_password.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            {{ password_form.confirm_password.label(class="form-label") }}
+                            {{ password_form.confirm_password(class="form-control") }}
+                            {% for error in password_form.confirm_password.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    </div>
+                    <button type="submit" name="submit_password" value="1" class="btn btn-outline">Update Password</button>
+                </form>
+            </div>
+
+            <!-- Delete Account -->
+            <div class="auth-card" id="delete-account" style="border-color:#FECACA;">
+                <h2 style="font-size:1.25rem; color:var(--danger); margin-bottom:8px;">Delete Account</h2>
+                <p class="section-subtitle" style="margin-bottom:14px;">Permanently delete your RIVO account, saved addresses, and order history. This cannot be undone.</p>
+                <form method="post" action="{{ url_for('auth.delete_account') }}" onsubmit="return confirm('Are you sure you want to permanently delete your account?');" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="password" name="password" class="form-control" style="max-width:280px;" placeholder="Enter your password to confirm" required>
+                    <button type="submit" class="btn btn-danger">Delete My Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

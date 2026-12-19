@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Checkout — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <h1 class="section-title" style="margin-bottom: 20px;">Checkout</h1>
+        <form method="post" class="reviews-grid">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+
+            <div style="display:flex; flex-direction:column; gap:20px;">
+                <!-- 1. Delivery Address -->
+                <div class="auth-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <h2>1. Delivery Address</h2>
+                        <a href="{{ url_for('auth.add_address') }}" class="text-link">+ Add New Address</a>
+                    </div>
+                    {% if addresses %}
+                    <div style="display:flex; flex-direction:column; gap:12px; margin: 14px 0;">
+                        {% for addr in addresses %}
+                        <label class="review-card" style="display:flex; gap:12px; align-items:flex-start; cursor:pointer; margin-bottom:0;">
+                            <input type="radio" name="address_id" value="{{ addr.id }}" {% if addr.is_default or loop.first %}checked{% endif %} required>
+                            <div>
+                                <strong>{{ addr.full_name }} ({{ addr.address_type }})</strong>
+                                {% if addr.is_default %}<span class="stock-pill in-stock">Default</span>{% endif %}<br>
+                                {{ addr.house_no }}, {{ addr.street }}, {{ addr.area }}<br>
+                                {{ addr.city }}, {{ addr.state }}, {{ addr.country }} — <strong>{{ addr.pin_code }}</strong><br>
+                                <small>Mobile: {{ addr.mobile_number }}</small>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p style="margin: 14px 0;">No saved address found. <a href="{{ url_for('auth.add_address') }}" class="text-link">+ Add a delivery address</a></p>
+                    {% endif %}
+
+                    <div style="display:flex; gap:8px; align-items:center; margin-top:12px;">
+                        <input type="text" id="pinCheckInput" placeholder="Check PIN code availability" class="form-control" style="max-width:240px;">
+                        <button type="button" id="pinCheckBtn" class="btn btn-sm btn-outline">Check</button>
+                        <span id="pinCheckMsg" class="section-subtitle"></span>
+                    </div>
+                </div>
+
+                <!-- 2. Payment Method -->
+                <div class="auth-card">
+                    <h2>2. Payment Method</h2>
+                    <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+                        <label class="checkbox-label"><input type="radio" name="payment_method" value="COD" checked> Cash on Delivery (COD)</label>
+                        <label class="checkbox-label"><input type="radio" name="payment_method" value="UPI_DEMO"> UPI</label>
+                        <label class="checkbox-label"><input type="radio" name="payment_method" value="CARD_DEMO"> Debit / Credit Card</label>
+                        <label class="checkbox-label"><input type="radio" name="payment_method" value="NETBANKING_DEMO"> Net Banking</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Order Summary -->
+            <div class="auth-card">
+                <h2>Order Summary ({{ items|length }} item{{ 's' if items|length != 1 else '' }})</h2>
+                <div style="display:flex; flex-direction:column; gap:10px; margin:14px 0;">
+                    {% for ci in items %}
+                    <div style="display:flex; gap:10px; align-items:center; border-bottom:1px solid var(--gray-100); padding-bottom:8px;">
+                        <img src="{{ url_for('static', filename=ci.product.primary_image_url or 'images/fallback.svg') }}" alt="{{ ci.product.name }}" style="width:44px; height:44px; object-fit:cover; border-radius:6px;">
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-weight:600; font-size:0.9rem;">{{ ci.product.name }}</div>
+                            <small class="section-subtitle">Qty: {{ ci.quantity }} &times; {{ ci.product.effective_price | inr }}</small>
+                        </div>
+                        <strong>{{ (ci.product.effective_price * ci.quantity) | inr }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <table class="specs-table" style="margin: 14px 0;">
+                    <tr><th>MRP Total</th><td>{{ mrp_total | inr }}</td></tr>
+                    {% if product_discount > 0 %}
+                    <tr><th>Product Discount</th><td style="color:var(--success);">-{{ product_discount | inr }}</td></tr>
+                    {% endif %}
+                    <tr><th>Subtotal</th><td>{{ subtotal | inr }}</td></tr>
+                    {% if coupon_discount > 0 %}
+                    <tr><th>Coupon ({{ coupon_code }})</th><td style="color:var(--success);">-{{ coupon_discount | inr }}</td></tr>
+                    {% endif %}
+                    <tr><th>Delivery Charges</th><td>{% if shipping == 0 %}FREE{% else %}{{ shipping | inr }}{% endif %}</td></tr>
+                    <tr><th>Final Payable</th><td><strong>{{ total | inr }}</strong></td></tr>
+                </table>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block" {% if not addresses %}disabled{% endif %}>Place Order</button>
+            </div>
+        </form>
+    </div>
+</section>
+<script>
+document.getElementById('pinCheckBtn')?.addEventListener('click', async () => {
+    const pin = document.getElementById('pinCheckInput').value.trim();
+    const msg = document.getElementById('pinCheckMsg');
+    const res = await fetch(`/api/check-pincode?pin=${encodeURIComponent(pin)}`);
+    const data = await res.json();
+    msg.textContent = data.message;
+    msg.style.color = data.serviceable ? '#059669' : '#DC2626';
+});
+</script>
+{% endblock %}

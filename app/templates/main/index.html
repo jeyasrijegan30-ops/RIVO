@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}RIVO — Everything, One Place.{% endblock %}
+
+{% block content %}
+<!-- Promotional Banner Carousel -->
+<section class="hero-section">
+    <div class="container">
+        <div class="promo-carousel" id="promoCarousel">
+            <div class="promo-slide active">
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <span class="hero-badge">RIVO &bull; Everything, One Place.</span>
+                        <h1 class="hero-title">Everything you need, from brands you trust.</h1>
+                        <p class="hero-subtitle">
+                            Shop 1,300+ verified products across Electronics, Fashion, Beauty, Home &amp; Grocery with transparent ₹ pricing and fast Indian delivery.
+                        </p>
+                        <div class="hero-cta-group">
+                            <a href="{{ url_for('main.product_list') }}" class="btn btn-primary btn-lg">
+                                Shop Now <i data-lucide="arrow-right" class="icon-sm"></i>
+                            </a>
+                            <a href="{{ url_for('main.category_page', slug='beauty-and-personal-care') }}" class="btn btn-outline btn-lg">
+                                Beauty &amp; Care Deals
+                            </a>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="hero-highlight-card">
+                            <div class="highlight-icon"><i data-lucide="sparkles" class="icon-lg"></i></div>
+                            <h3>Season Mega Savings</h3>
+                            <p>Up to 40% off across top-rated Indian &amp; global brands.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="promo-slide">
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <span class="hero-badge">LIMITED TIME OFFERS</span>
+                        <h1 class="hero-title">Upgrade your tech &amp; everyday lifestyle.</h1>
+                        <p class="hero-subtitle">
+                            Explore Samsung, Apple, OnePlus, HP, Dell, Nike, and Prestige with doorstep delivery across India.
+                        </p>
+                        <div class="hero-cta-group">
+                            <a href="{{ url_for('main.category_page', slug='mobiles') }}" class="btn btn-primary btn-lg">
+                                Shop Mobiles &amp; Tech <i data-lucide="arrow-right" class="icon-sm"></i>
+                            </a>
+                            <a href="{{ url_for('main.category_page', slug='fashion') }}" class="btn btn-outline btn-lg">
+                                Explore Fashion
+                            </a>
+                        </div>
+                    </div>
+                    <div class="hero-visual">
+                        <div class="hero-highlight-card">
+                            <div class="highlight-icon"><i data-lucide="truck" class="icon-lg"></i></div>
+                            <h3>Free Delivery Above ₹499</h3>
+                            <p>Easy 7-day returns and real-time order tracking.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-dots">
+                <button type="button" class="carousel-dot active" data-slide="0" aria-label="Slide 1"></button>
+                <button type="button" class="carousel-dot" data-slide="1" aria-label="Slide 2"></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section-block" id="popular-categories">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Shop by Category</h2>
+                <p class="section-subtitle">Browse departments tailored for everyday Indian shopping</p>
+            </div>
+            <a href="{{ url_for('main.product_list') }}" class="text-link">View all products &rarr;</a>
+        </div>
+
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('main.category_page', slug=cat.slug) }}" class="category-card">
+                <div class="category-icon-wrap">
+                    <i data-lucide="{{ cat.icon }}" class="icon-md"></i>
+                </div>
+                <h3 class="category-name">{{ cat.name }}</h3>
+                <span class="category-count">Shop Now</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Popular Brands -->
+<section class="section-block section-lavender" id="popular-brands">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Popular Brands</h2>
+                <p class="section-subtitle">Click any brand to filter its products</p>
+            </div>
+        </div>
+        <div class="brands-strip">
+            {% for b in brands %}
+            <a href="{{ url_for('main.product_list', brand=b.slug) }}" class="brand-pill">
+                {{ b.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Product Catalogue with Sidebar -->
+<section class="section-block" id="featured-products">
+    <div class="container catalog-layout">
+        <aside class="filters-sidebar">
+            <div class="filters-header">
+                <h2>Quick Filters</h2>
+                <a href="{{ url_for('main.product_list') }}" class="text-link">All</a>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Categories</span>
+                <ul class="sidebar-link-list">
+                    {% for cat in categories[:8] %}
+                    <li><a href="{{ url_for('main.category_page', slug=cat.slug) }}">{{ cat.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Top Brands</span>
+                <ul class="sidebar-link-list">
+                    {% for b in brands[:8] %}
+                    <li><a href="{{ url_for('main.product_list', brand=b.slug) }}">{{ b.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Price</span>
+                <ul class="sidebar-link-list">
+                    <li><a href="{{ url_for('main.product_list', max_price=999) }}">Under ₹999</a></li>
+                    <li><a href="{{ url_for('main.product_list', min_price=1000, max_price=4999) }}">₹1,000 – ₹4,999</a></li>
+                    <li><a href="{{ url_for('main.product_list', min_price=5000) }}">₹5,000 &amp; above</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <div class="catalog-main">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Featured Products</h2>
+                    <p class="section-subtitle">Handpicked items from PostgreSQL catalogue</p>
+                </div>
+                <a href="{{ url_for('main.product_list') }}" class="text-link">See all products &rarr;</a>
+            </div>
+
+            {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                <article class="product-card">
+                    <a href="{{ url_for('main.product_detail', slug=product.slug) }}" class="product-image-wrap">
+                        {% if product.discount_percent > 0 %}
+                        <span class="product-badge">{{ product.discount_percent }}% OFF</span>
+                        {% endif %}
+                        <img src="{{ url_for('static', filename=product.primary_image_url or 'images/fallback.svg') }}" alt="{{ product.name }}" class="product-img" onerror="this.src='{{ url_for('static', filename='images/fallback.svg') }}'">
+                    </a>
+                    <button type="button" class="wishlist-toggle" data-product-id="{{ product.id }}" aria-label="Save {{ product.name }} to wishlist">
+                        <i data-lucide="heart" class="icon-sm"></i>
+                    </button>
+                    <div class="product-body">
+                        <span class="product-category">{{ product.brand.name }} &bull; {{ product.category.name }}</span>
+                        <h3 class="product-title">
+                            <a href="{{ url_for('main.product_detail', slug=product.slug) }}">{{ product.name }}</a>
+                        </h3>
+                        <div class="product-rating">
+                            <i data-lucide="star" class="icon-xs star-filled"></i>
+                            <span>{{ "%.1f"|format(product.rating) }}</span>
+                            <span class="review-count">({{ product.review_count }})</span>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="price-current">{{ product.effective_price | inr }}</span>
+                            {% if product.discount_percent > 0 %}
+                            <span class="price-original">{{ product.price | inr }}</span>
+                            <span class="price-discount">{{ product.discount_percent }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-primary btn-sm add-to-cart-btn" style="flex:1;" data-product-id="{{ product.id }}" {% if not product.in_stock %}disabled{% endif %}>
+                                <i data-lucide="shopping-bag" class="icon-xs"></i>
+                                {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                            </button>
+                            <a href="{{ url_for('main.product_detail', slug=product.slug) }}" class="btn btn-outline btn-sm">Details</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

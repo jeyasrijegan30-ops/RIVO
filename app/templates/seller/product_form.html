@@ -1,0 +1,29 @@
+{% extends "seller/base_seller.html" %}
+{% block title %}{% if product %}Edit Product{% else %}Add Product{% endif %} — RIVO Seller{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:18px;">{% if product %}Edit Product{% else %}Add New Product{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" class="auth-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group"><label class="form-label">Product Name *</label><input type="text" name="name" value="{{ product.name if product else '' }}" class="form-control" required></div>
+    <div class="form-row-2">
+        <div class="form-group"><label class="form-label">Category *</label><select name="category_id" class="form-control" required>{% for c in categories %}<option value="{{ c.id }}" {% if product and product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label class="form-label">Subcategory</label><select name="subcategory_id" class="form-control"><option value="">None</option>{% for s in subcategories %}<option value="{{ s.id }}" {% if product and product.subcategory_id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="form-row-2">
+        <div class="form-group"><label class="form-label">Brand *</label><select name="brand_id" class="form-control" required>{% for b in brands %}<option value="{{ b.id }}" {% if product and product.brand_id == b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label class="form-label">Stock Quantity *</label><input type="number" name="stock_quantity" value="{{ product.stock_quantity if product else 10 }}" min="0" class="form-control" required></div>
+    </div>
+    <div class="form-row-2">
+        <div class="form-group"><label class="form-label">Original Price (₹) *</label><input type="number" name="price" value="{{ product.price if product else '' }}" min="0" step="1" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Selling Price (₹)</label><input type="number" name="discounted_price" value="{{ product.discounted_price if product and product.discounted_price else '' }}" min="0" step="1" class="form-control"></div>
+    </div>
+    <div class="form-row-2">
+        <div class="form-group"><label class="form-label">Variant Color</label><input type="text" name="variant_color" placeholder="e.g. Deep Purple" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Variant Size</label><input type="text" name="variant_size" placeholder="e.g. M, L, Standard" class="form-control"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description *</label><textarea name="description" rows="3" class="form-control" required>{{ product.description if product else '' }}</textarea></div>
+    <div class="form-group"><label class="form-label">Specifications</label><textarea name="specifications" rows="2" class="form-control">{{ product.specifications if product and product.specifications else '' }}</textarea></div>
+    <div class="form-group"><label class="form-label">Product Images</label><input type="file" name="images" multiple accept=".png,.jpg,.jpeg,.webp" class="form-control"></div>
+    <button type="submit" class="btn btn-primary btn-lg">{% if product %}Save Changes{% else %}Submit for Approval{% endif %}</button>
+</form>
+{% endblock %}

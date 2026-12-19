@@ -1,0 +1,20 @@
+{% extends "seller/base_seller.html" %}
+{% block title %}Seller Dashboard — RIVO{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:18px;">Seller Dashboard</h1>
+{% if notifications %}
+<div class="flash-alert flash-info" style="margin-bottom:18px;">
+    <div><strong>Notifications:</strong> {{ notifications | join(' | ') }}</div>
+</div>
+{% endif %}
+<div class="categories-grid" style="margin-bottom:24px;">
+    <div class="stat-box"><strong>{{ total_products }}</strong><span>Total Products</span></div>
+    <div class="stat-box"><strong>{{ active_products }}</strong><span>Active Products</span></div>
+    <div class="stat-box"><strong>{{ out_of_stock }}</strong><span>Out of Stock</span></div>
+    <div class="stat-box"><strong>{{ total_orders }}</strong><span>Total Orders</span></div>
+    <div class="stat-box"><strong>{{ pending_orders }}</strong><span>Pending Orders</span></div>
+    <div class="stat-box"><strong>{{ completed_orders }}</strong><span>Completed Orders</span></div>
+    <div class="stat-box"><strong>{{ total_sales | inr }}</strong><span>Total Sales</span></div>
+    <div class="stat-box"><strong>{{ net_earnings | inr }}</strong><span>Net Earnings</span></div>
+</div>
+{% endblock %}

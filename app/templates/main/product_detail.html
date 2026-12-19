@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — RIVO{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ url_for('main.index') }}">Home</a> &rsaquo;
+            <a href="{{ url_for('main.category_page', slug=product.category.slug) }}">{{ product.category.name }}</a> &rsaquo;
+            <span>{{ product.name }}</span>
+        </nav>
+
+        <div class="detail-grid">
+            <!-- Image Gallery + Zoom -->
+            <div class="detail-gallery">
+                <div class="detail-main-image-wrap" id="zoomContainer">
+                    {% if product.primary_image_url %}
+                    <img src="{{ url_for('static', filename=product.primary_image_url) }}" alt="{{ product.name }}" id="mainProductImage" class="detail-main-image" onerror="this.src='{{ url_for('static', filename='images/fallback.svg') }}'">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/fallback.svg') }}" alt="{{ product.name }}" id="mainProductImage" class="detail-main-image">
+                    {% endif %}
+                </div>
+                {% if product.images %}
+                <div class="detail-thumbnails">
+                    {% for img in product.images %}
+                    <button type="button" class="thumb-btn {% if img.is_primary %}active{% endif %}" data-src="{{ url_for('static', filename=img.image_url) }}">
+                        <img src="{{ url_for('static', filename=img.image_url) }}" alt="{{ product.name }} thumbnail">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="detail-info">
+                <span class="product-category">{{ product.brand.name }} &bull; SKU: {{ product.sku }}</span>
+                <h1 class="detail-title">{{ product.name }}</h1>
+
+                <div class="product-rating">
+                    <i data-lucide="star" class="icon-sm star-filled"></i>
+                    <strong>{{ "%.1f"|format(product.rating) }}</strong>
+                    <span class="review-count">({{ product.review_count }} reviews)</span>
+                    <span class="stock-pill {% if product.in_stock %}in-stock{% else %}out-stock{% endif %}">
+                        {% if product.in_stock %}In Stock ({{ product.stock_quantity }} available){% else %}Out of Stock{% endif %}
+                    </span>
+                </div>
+
+                <div class="detail-price-box">
+                    <span class="detail-price">{{ product.effective_price | inr }}</span>
+                    {% if product.discount_percent > 0 %}
+                    <span class="price-original">{{ product.price | inr }}</span>
+                    <span class="price-discount">{{ product.discount_percent }}% OFF</span>
+                    {% endif %}
+                </div>
+
+                <p class="detail-description">{{ product.description }}</p>
+
+                {% if colors %}
+                <div class="variant-group">
+                    <span class="variant-label">Color:</span>
+                    <div class="variant-chips">
+                        {% for c in colors %}
+                        <button type="button" class="variant-chip {% if loop.first %}active{% endif %}">{{ c }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if sizes %}
+                <div class="variant-group">
+                    <span class="variant-label">Size:</span>
+                    <div class="variant-chips">
+                        {% for s in sizes %}
+                        <button type="button" class="variant-chip {% if loop.first %}active{% endif %}">{{ s }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="detail-actions">
+                    <div class="qty-selector">
+                        <label for="qtyInput">Qty:</label>
+                        <input type="number" id="qtyInput" value="1" min="1" max="{{ product.stock_quantity if product.stock_quantity > 0 else 1 }}" class="form-control qty-input">
+                    </div>
+                    <button type="button" class="btn btn-primary btn-lg add-to-cart-btn" data-product-id="{{ product.id }}" {% if not product.in_stock %}disabled{% endif %}>
+                        <i data-lucide="shopping-bag" class="icon-sm"></i> Add to Cart
+                    </button>
+                    <button type="button" class="btn btn-outline btn-lg wishlist-toggle" data-product-id="{{ product.id }}" aria-label="Save {{ product.name }} to wishlist">
+                        <i data-lucide="heart" class="icon-sm"></i> Wishlist
+                    </button>
+                    <button type="button" class="btn btn-outline btn-lg" {% if not product.in_stock %}disabled{% endif %}>
+                        Buy Now
+                    </button>
+                </div>
+
+                {% if spec_lines %}
+                <div class="specs-box">
+                    <h3>Specifications</h3>
+                    <table class="specs-table">
+                        {% for k, v in spec_lines %}
+                        <tr>
+                            <th>{{ k }}</th>
+                            <td>{{ v }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Customer Reviews -->
+        <section class="reviews-section">
+            <h2 class="section-title">Customer Ratings &amp; Reviews</h2>
+            <div class="reviews-grid">
+                <div class="reviews-list">
+                    {% if product.reviews %}
+                        {% for rev in product.reviews %}
+                        <div class="review-card">
+                            <div class="review-header">
+                                <strong>{{ rev.reviewer_name }}</strong>
+                                <span class="review-stars">{{ rev.rating }} ★</span>
+                            </div>
+                            <h4>{{ rev.title }}</h4>
+                            <p>{{ rev.comment }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="section-subtitle">No reviews yet. Be the first to review this product!</p>
+                    {% endif %}
+                </div>
+
+                <form method="post" class="review-form-card">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <h3>Write a Review</h3>
+                    {% if not current_user.is_authenticated %}
+                    <div class="form-group">
+                        <label class="form-label">Your Name</label>
+                        <input type="text" name="reviewer_name" class="form-control" placeholder="e.g. Aarav" required>
+                    </div>
+                    {% endif %}
+                    <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <select name="rating" class="form-control" required>
+                            <option value="5">5 ★ — Excellent</option>
+                            <option value="4">4 ★ — Good</option>
+                            <option value="3">3 ★ — Average</option>
+                            <option value="2">2 ★ — Poor</option>
+                            <option value="1">1 ★ — Very Poor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Review Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Summarize your experience" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Comment</label>
+                        <textarea name="comment" rows="3" class="form-control" placeholder="Share details about quality and delivery" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Submit Review</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Related Products -->
+        {% if related_products %}
+        <section class="section-block">
+            <h2 class="section-title">Related Products</h2>
+            <div class="products-grid" style="margin-top: 20px;">
+                {% for rel in related_products %}
+                <article class="product-card">
+                    <a href="{{ url_for('main.product_detail', slug=rel.slug) }}" class="product-image-wrap">
+                        {% if rel.primary_image_url %}
+                        <img src="{{ url_for('static', filename=rel.primary_image_url) }}" alt="{{ rel.name }}" class="product-img">
+                        {% else %}
+                        <i data-lucide="{{ rel.category.icon }}" class="product-placeholder-icon"></i>
+                        {% endif %}
+                    </a>
+                    <div class="product-body">
+                        <span class="product-category">{{ rel.brand.name }}</span>
+                        <h3 class="product-title"><a href="{{ url_for('main.product_detail', slug=rel.slug) }}">{{ rel.name }}</a></h3>
+                        <div class="product-price-row">
+                            <span class="price-current">{{ rel.effective_price | inr }}</span>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}My Addresses — RIVO{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">My Delivery Addresses</h1>
+                <p class="section-subtitle">Manage your saved addresses for faster checkout</p>
+            </div>
+            <a href="{{ url_for('auth.add_address') }}" class="btn btn-primary">+ Add New Address</a>
+        </div>
+
+        {% if addresses %}
+        <div class="products-grid">
+            {% for addr in addresses %}
+            <div class="auth-card" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="hero-badge" style="margin-bottom:0;">{{ addr.address_type }}</span>
+                    {% if addr.is_default %}
+                    <span class="stock-pill in-stock">Default</span>
+                    {% endif %}
+                </div>
+                <h3 style="margin-top:6px;">{{ addr.full_name }}</h3>
+                <p style="font-size:0.92rem; color:var(--gray-700);">
+                    {{ addr.house_no }}, {{ addr.street }}, {{ addr.area }}<br>
+                    {{ addr.city }}, {{ addr.state }} — <strong>{{ addr.pin_code }}</strong>
+                    {% if addr.landmark %}<br>Landmark: {{ addr.landmark }}{% endif %}
+                </p>
+                <p style="font-size:0.88rem; color:var(--gray-500);">Mobile: {{ addr.mobile_number }}</p>
+
+                <div style="display:flex; gap:8px; margin-top:auto; padding-top:12px; flex-wrap:wrap;">
+                    <a href="{{ url_for('auth.edit_address', address_id=addr.id) }}" class="btn btn-sm btn-outline">Edit</a>
+                    {% if not addr.is_default %}
+                    <form method="post" action="{{ url_for('auth.set_default_address', address_id=addr.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-secondary">Set Default</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('auth.delete_address', address_id=addr.id) }}" onsubmit="return confirm('Delete this address?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="map-pin" class="icon-lg"></i>
+            <h3>No saved addresses yet</h3>
+            <p>Add a delivery address to get started.</p>
+            <a href="{{ url_for('auth.add_address') }}" class="btn btn-primary">+ Add Address</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Reports &amp; Analytics — RIVO Admin{% endblock %}
+{% block content %}
+<div class="section-header">
+    <h1 class="section-title">Reports &amp; Analytics</h1>
+    <a href="{{ url_for('admin.export_reports_csv') }}" class="btn btn-primary btn-sm">Export Orders CSV</a>
+</div>
+<div class="categories-grid" style="margin-bottom:24px;">
+    <div class="stat-box"><strong>{{ total_orders }}</strong><span>Total Orders</span></div>
+    <div class="stat-box"><strong>{{ total_rev | inr }}</strong><span>Total Revenue</span></div>
+</div>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Category</th><th>Product Count</th></tr></thead>
+        <tbody>
+            {% for name, cnt in cat_counts %}
+            <tr><td>{{ name }}</td><td><strong>{{ cnt }}</strong></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

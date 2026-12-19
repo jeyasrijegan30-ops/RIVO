@@ -1,0 +1,44 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Coupon Management — RIVO Admin{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:14px;">Coupon Management</h1>
+<form method="post" class="auth-card" style="margin-bottom:20px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="create">
+    <div class="form-row-2">
+        <div class="form-group"><label class="form-label">Code *</label><input type="text" name="code" placeholder="e.g. DIWALI20" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Type</label><select name="discount_type" class="form-control"><option value="percent">Percentage (%)</option><option value="flat">Flat (₹)</option></select></div>
+    </div>
+    <div class="form-row-2">
+        <div class="form-group"><label class="form-label">Value *</label><input type="number" name="discount_value" step="1" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Min Order (₹)</label><input type="number" name="min_order_amount" value="500" class="form-control"></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Create Coupon</button>
+</form>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for c in coupons %}
+            <tr>
+                <td><strong>{{ c.code }}</strong></td>
+                <td>{{ c.discount_type }}</td>
+                <td>{{ c.discount_value }}</td>
+                <td>{{ c.min_order_amount | inr }}</td>
+                <td><span class="stock-pill {% if c.is_active %}in-stock{% else %}out-stock{% endif %}">{% if c.is_active %}Active{% else %}Disabled{% endif %}</span></td>
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="toggle">
+                        <input type="hidden" name="coupon_id" value="{{ c.id }}">
+                        <button type="submit" class="btn btn-sm btn-outline">Toggle</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; padding:20px;">No coupons yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

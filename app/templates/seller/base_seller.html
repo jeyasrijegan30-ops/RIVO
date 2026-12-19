@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}RIVO Seller Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner" style="justify-content:space-between;">
+            <a href="{{ url_for('seller.dashboard') }}" class="brand-logo">
+                <span class="brand-mark">R</span>
+                <span class="brand-stack">
+                    <span class="brand-name">RIVO Seller</span>
+                    <span class="brand-tagline">Partner Portal</span>
+                </span>
+            </a>
+            <div class="header-actions">
+                <div class="profile-dropdown" id="sellerNotifDropdown">
+                    <button type="button" class="icon-action" id="sellerNotifBellBtn" aria-label="Seller Notifications" title="Notifications">
+                        <span style="font-size:1.1rem;">&#128276;</span>
+                        <span class="badge-count" id="sellerNotifCount">0</span>
+                    </button>
+                    <div class="profile-dropdown-menu" id="sellerNotifMenu" hidden style="min-width:290px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-bottom:1px solid var(--gray-200);">
+                            <strong style="font-size:0.88rem;">Seller Notifications</strong>
+                            <button type="button" id="sellerMarkAllBtn" class="text-link" style="background:none; border:none; cursor:pointer; font-size:0.8rem;">Mark all read</button>
+                        </div>
+                        <div id="sellerNotifList" style="max-height:260px; overflow-y:auto;"></div>
+                        <div style="padding:8px 14px; border-top:1px solid var(--gray-200); text-align:center;">
+                            <a href="{{ url_for('main.notifications', portal='seller') }}" class="text-link" style="font-size:0.84rem;">View all notifications</a>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('main.index') }}" class="action-link">View Storefront</a>
+                <a href="{{ url_for('seller.logout') }}" class="btn btn-outline btn-sm">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container flash-container">
+                {% for cat, msg in messages %}
+                <div class="flash-alert flash-{{ cat }}"><span>{{ msg }}</span></div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <section class="section-block">
+        <div class="container catalog-layout">
+            <aside class="filters-sidebar">
+                <h2 style="color:var(--purple-900); margin-bottom:14px;">Seller Menu</h2>
+                <ul class="sidebar-link-list" style="gap:10px;">
+                    <li><a href="{{ url_for('seller.dashboard') }}">Dashboard Overview</a></li>
+                    <li><a href="{{ url_for('seller.shop') }}">My Shop</a></li>
+                    <li><a href="{{ url_for('seller.products') }}">My Products</a></li>
+                    <li><a href="{{ url_for('seller.create_product') }}">+ Add Product</a></li>
+                    <li><a href="{{ url_for('seller.inventory') }}">Inventory Management</a></li>
+                    <li><a href="{{ url_for('seller.orders') }}">Seller Orders</a></li>
+                    <li><a href="{{ url_for('seller.returns') }}">Return Requests</a></li>
+                    <li><a href="{{ url_for('seller.sales') }}">Sales &amp; Earnings</a></li>
+                    <li><a href="{{ url_for('seller.shop') }}">Seller Profile</a></li>
+                    <li><a href="{{ url_for('seller.logout') }}" style="color:var(--danger);">Logout</a></li>
+                </ul>
+            </aside>
+            <div class="catalog-main">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </section>
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const bell = document.getElementById("sellerNotifBellBtn");
+        const menu = document.getElementById("sellerNotifMenu");
+        const list = document.getElementById("sellerNotifList");
+        const countEl = document.getElementById("sellerNotifCount");
+        const markAll = document.getElementById("sellerMarkAllBtn");
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
+
+        async function loadSellerNotifs() {
+            try {
+                const res = await fetch("/api/notifications?portal=seller");
+                if (!res.ok) return;
+                const data = await res.json();
+                if (countEl) countEl.textContent = String(data.unread_count);
+                if (list) {
+                    list.innerHTML = data.notifications.length
+                        ? data.notifications.map(n => `<a href="${n.link}" data-notif-id="${n.id}" data-read="${n.is_read}" class="dropdown-item seller-notif-item" style="white-space:normal; background:${n.is_read ? "#fff" : "var(--purple-50)"};"><strong>${n.title}</strong><div style="font-size:0.78rem; color:var(--gray-500);">${n.message} &bull; ${n.timestamp}</div></a>`).join("")
+                        : '<div style="padding:14px; text-align:center; font-size:0.85rem; color:var(--gray-500);">No notifications</div>';
+                    list.querySelectorAll(".seller-notif-item").forEach(item => {
+                        item.addEventListener("click", async (e) => {
+                            if (item.dataset.read === "false") {
+                                e.preventDefault();
+                                item.dataset.read = "true";
+                                item.style.background = "#fff";
+                                if (countEl) countEl.textContent = String(Math.max(0, parseInt(countEl.textContent || "0", 10) - 1));
+                                try {
+                                    await fetch(`/api/notifications/${item.dataset.notifId}/read?portal=seller`, {
+                                        method: "POST",
+                                        headers: { "X-CSRFToken": csrf }
+                                    });
+                                } catch {}
+                                window.location.href = item.href;
+                            }
+                        });
+                    });
+                }
+            } catch {}
+        }
+
+        if (bell && menu) {
+            loadSellerNotifs();
+            bell.addEventListener("click", (e) => {
+                e.stopPropagation();
+                menu.hidden = !menu.hidden;
+                if (!menu.hidden) loadSellerNotifs();
+            });
+            document.addEventListener("click", (e) => {
+                if (!bell.contains(e.target) && !menu.contains(e.target)) menu.hidden = true;
+            });
+            setInterval(loadSellerNotifs, 20000);
+        }
+
+        markAll?.addEventListener("click", async () => {
+            await fetch("/api/notifications/read-all?portal=seller", { method: "POST", headers: { "X-CSRFToken": csrf } });
+            loadSellerNotifs();
+        });
+    });
+    </script>
+</body>
+</html>

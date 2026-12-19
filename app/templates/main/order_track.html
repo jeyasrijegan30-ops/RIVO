@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Track {{ order.order_number }} — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container" style="max-width: 860px;">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Track Order {{ order.order_number }}</h1>
+                <p class="section-subtitle">
+                    Tracking ID: <code>{{ order.tracking_id }}</code> &bull; {{ order.courier_partner }}
+                </p>
+            </div>
+            <a href="{{ url_for('main.order_detail', order_number=order.order_number) }}" class="btn btn-sm btn-outline">&larr; Order Details</a>
+        </div>
+
+        <div class="auth-card" style="margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <strong>Current Status:</strong> <span id="liveOrderStatus" class="stock-pill {% if order.order_status == 'Cancelled' %}out-stock{% else %}in-stock{% endif %}">{{ order.order_status }}</span>
+                    {% if order.estimated_delivery and order.order_status != 'Cancelled' %}
+                    <p class="section-subtitle" style="margin-top:6px;">
+                        Arriving by <strong>{{ order.estimated_delivery.strftime('%d %B %Y') }}</strong> &bull; Expected between 10 AM and 2 PM (Estimated delivery in 3–5 days)
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            <p style="margin-top:12px; white-space:pre-line;"><strong>Destination Address:</strong><br>{{ order.address_snapshot }}</p>
+        </div>
+
+        <div class="auth-card">
+            <h2 style="margin-bottom:14px;">Shipment Timeline</h2>
+            {% if order.order_status == 'Cancelled' %}
+            <div class="flash-alert flash-error">
+                <span><strong>Cancelled</strong> — {{ order.cancellation_reason }} ({{ order.cancelled_at.strftime('%d %b %Y, %I:%M %p') if order.cancelled_at else '' }})</span>
+            </div>
+            {% else %}
+            {% set mapped_status = 'Order Confirmed' if order.order_status == 'Processing' else order.order_status %}
+            {% set current_idx = stages.index(mapped_status) if mapped_status in stages else 0 %}
+            <ul id="trackingTimelineList" style="list-style:none; display:flex; flex-direction:column; gap:10px;">
+                {% for st in stages %}
+                {% set idx = loop.index0 %}
+                <li data-stage="{{ st }}" style="padding:10px 14px; border-radius:8px; border:1px solid var(--gray-200); background:{% if idx <= current_idx %}var(--purple-50){% else %}var(--white){% endif %};">
+                    <strong>{{ loop.index }}. {{ st }}</strong>
+                    <span class="stock-pill {% if idx < current_idx %}in-stock{% elif idx == current_idx %}in-stock{% else %}out-stock{% endif %}" style="float:right;">
+                        {% if idx < current_idx %}Completed{% elif idx == current_idx %}Current{% else %}Pending{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if order.tracking_events %}
+            <h3 style="margin-top:22px; margin-bottom:10px;">Tracking History</h3>
+            <ul id="trackingHistoryList" class="footer-list" style="color:var(--gray-700);">
+                {% for ev in order.tracking_events %}
+                <li><strong>{{ ev.status }}</strong> — {{ ev.description }} ({{ ev.location }}) &bull; {{ ev.created_at.strftime('%d %b %Y, %I:%M %p') }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+</section>
+<script>
+async function refreshTracking() {
+    try {
+        const res = await fetch("{{ url_for('main.api_order_tracking', order_number=order.order_number) }}", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const badge = document.getElementById("liveOrderStatus");
+        if (badge) badge.textContent = data.order_status;
+        const curIdx = data.stages.indexOf(data.order_status);
+        document.querySelectorAll("#trackingTimelineList li").forEach((li, idx) => {
+            const pill = li.querySelector(".stock-pill");
+            li.style.background = idx <= curIdx ? "var(--purple-50)" : "var(--white)";
+            if (pill) {
+                pill.textContent = idx < curIdx ? "Completed" : (idx === curIdx ? "Current" : "Pending");
+                pill.className = "stock-pill " + (idx <= curIdx ? "in-stock" : "out-stock");
+            }
+        });
+        const hist = document.getElementById("trackingHistoryList");
+        if (hist && data.events) {
+            hist.innerHTML = data.events.map(e => `<li><strong>${e.status}</strong> — ${e.description} (${e.location}) &bull; ${e.timestamp}</li>`).join("");
+        }
+    } catch {}
+}
+document.addEventListener("DOMContentLoaded", refreshTracking);
+setInterval(refreshTracking, 20000);
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Notifications — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container" style="max-width: 820px;">
+        <div class="section-header">
+            <h1 class="section-title">Notifications</h1>
+            <button type="button" id="markAllPageBtn" class="btn btn-sm btn-outline">Mark All as Read</button>
+        </div>
+        {% if notifications %}
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            {% for n in notifications %}
+            <div class="auth-card" style="padding:16px; border-left:4px solid {% if n.is_read %}var(--gray-200){% else %}var(--purple-700){% endif %};">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                    <div>
+                        <strong>{{ n.title }}</strong>
+                        <p class="section-subtitle" style="margin:4px 0;">{{ n.message }}</p>
+                        <small class="section-subtitle">{{ n.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                    </div>
+                    {% if n.link %}
+                    <a href="{{ n.link }}" class="btn btn-sm btn-outline">View</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="bell" class="icon-lg"></i>
+            <h3>No notifications yet</h3>
+            <p>Order and delivery updates will appear here automatically.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+<script>
+document.getElementById('markAllPageBtn')?.addEventListener('click', async () => {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    await fetch('/api/notifications/read-all', { method: 'POST', headers: { 'X-CSRFToken': token } });
+    location.reload();
+});
+</script>
+{% endblock %}

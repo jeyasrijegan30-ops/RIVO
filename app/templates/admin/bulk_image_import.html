@@ -1,0 +1,83 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Bulk Product Image Importer — RIVO Admin{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:14px;">Bulk Product Image Importer</h1>
+
+<form method="post" enctype="multipart/form-data" class="auth-card" style="margin-bottom:24px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-row-2">
+        <div class="form-group">
+            <label class="form-label">CSV Mapping File (sku, image_filename) *</label>
+            <input type="file" name="csv_file" accept=".csv" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">ZIP Image Archive (JPG, JPEG, PNG, WEBP) *</label>
+            <input type="file" name="zip_file" accept=".zip" class="form-control" required>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload &amp; Preview Matches</button>
+</form>
+
+{% if rows is not none %}
+<form method="post" action="{{ url_for('admin.bulk_image_apply') }}" class="auth-card" style="margin-bottom:24px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="batch_id" value="{{ batch_id }}">
+    <div class="section-header" style="margin-bottom:12px;">
+        <h2>Preview &amp; Approve ({{ rows|length }} rows)</h2>
+        <button type="button" id="toggleAllValidBtn" class="btn btn-sm btn-outline">Select / Deselect All Valid</button>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>Select</th><th>SKU</th><th>Product &amp; Brand</th><th>Current Image</th><th>Replacement</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>
+                        {% if r.valid %}
+                        <input type="checkbox" name="selected_items" value="{{ r.sku }}::{{ r.staged_name }}" class="valid-row-cb" checked>
+                        {% endif %}
+                    </td>
+                    <td><code>{{ r.sku }}</code></td>
+                    <td>
+                        {% if r.product %}<strong>{{ r.product.name }}</strong><br><small>{{ r.product.brand.name }}</small>{% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {% if r.product and r.product.primary_image_url %}
+                        <img src="{{ url_for('static', filename=r.product.primary_image_url) }}" style="width:48px; height:48px; object-fit:cover; border-radius:6px;">
+                        {% else %}None{% endif %}
+                    </td>
+                    <td>
+                        {% if r.staged_name %}
+                        <img src="{{ url_for('admin.bulk_image_preview', batch_id=batch_id, filename=r.staged_name) }}" style="width:48px; height:48px; object-fit:cover; border-radius:6px;">
+                        {% else %}—{% endif %}
+                    </td>
+                    <td><span class="stock-pill {% if r.valid %}in-stock{% else %}out-stock{% endif %}">{{ r.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg" style="margin-top:16px;">Confirm &amp; Apply Selected Replacements</button>
+</form>
+<script>
+document.getElementById('toggleAllValidBtn')?.addEventListener('click', () => {
+    const cbs = document.querySelectorAll('.valid-row-cb');
+    const allChecked = Array.from(cbs).every(c => c.checked);
+    cbs.forEach(c => c.checked = !allChecked);
+});
+</script>
+{% endif %}
+
+{% if backups %}
+<div class="auth-card">
+    <h2 style="margin-bottom:10px;">Restore Previous Images (Rollback)</h2>
+    <form method="post" action="{{ url_for('admin.bulk_image_rollback') }}" style="display:flex; gap:10px; align-items:center;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="batch_id" class="form-control" style="max-width:260px;">
+            {% for b in backups %}<option value="{{ b }}">Backup {{ b }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Restore Selected Backup</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

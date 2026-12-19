@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="100%" stop-color="#EDE9FE"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="320" rx="18" fill="url(#g)"/>
+  <circle cx="200" cy="120" r="64" fill="#4B1E78" opacity="0.10"/>
+  <path d="M135 148 Q165 110 205 128 L255 138 Q265 154 250 158 L138 158 Z" fill="#4B1E78"/>
+  <text x="200" y="218" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#4B1E78" text-anchor="middle">Comfort Walking Sandals</text>
+  <text x="200" y="244" font-family="Inter, Arial, sans-serif" font-size="13" fill="#4B5563" text-anchor="middle">Puma </text>
+</svg>

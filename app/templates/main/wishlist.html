@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">My Wishlist</h1>
+            <a href="{{ url_for('main.product_list') }}" class="btn btn-outline btn-sm">Browse Products</a>
+        </div>
+        {% if items %}
+        <div class="products-grid">
+            {% for w in items %}
+            <article class="product-card">
+                <a href="{{ url_for('main.product_detail', slug=w.product.slug) }}" class="product-image-wrap">
+                    <img src="{{ url_for('static', filename=w.product.primary_image_url or 'images/fallback.svg') }}" alt="{{ w.product.name }}" class="product-img" onerror="this.src='{{ url_for('static', filename='images/fallback.svg') }}'">
+                </a>
+                <div class="product-body">
+                    <span class="product-category">{{ w.product.brand.name }}</span>
+                    <h3 class="product-title"><a href="{{ url_for('main.product_detail', slug=w.product.slug) }}">{{ w.product.name }}</a></h3>
+                    <div class="product-rating">
+                        <span class="stock-pill {% if w.product.in_stock %}in-stock{% else %}out-stock{% endif %}" style="margin-left:0;">
+                            {% if w.product.in_stock %}In Stock{% else %}Out of Stock{% endif %}
+                        </span>
+                    </div>
+                    <div class="product-price-row">
+                        <span class="price-current">{{ w.product.effective_price | inr }}</span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <form method="post" action="{{ url_for('main.move_wishlist_to_cart', item_id=w.id) }}" style="flex:1;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary btn-sm btn-block" {% if not w.product.in_stock %}disabled{% endif %}>Add to Cart</button>
+                        </form>
+                        <form method="post" action="{{ url_for('main.remove_wishlist_item', item_id=w.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i data-lucide="heart" class="icon-lg"></i>
+            <h3>Your wishlist is empty</h3>
+            <a href="{{ url_for('main.product_list') }}" class="btn btn-primary">Discover Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

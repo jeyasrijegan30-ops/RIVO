@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} — RIVO{% endblock %}
+{% block content %}
+<section class="section-block">
+    <div class="container" style="max-width: 900px;">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Order {{ order.order_number }}</h1>
+                <p class="section-subtitle">
+                    Placed on {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                    &bull; Tracking ID: <code>{{ order.tracking_id or 'Pending' }}</code>
+                </p>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <a href="{{ url_for('main.track_order', order_number=order.order_number) }}" class="btn btn-sm btn-primary">Track Order</a>
+                <a href="{{ url_for('main.orders') }}" class="btn btn-sm btn-outline">&larr; My Orders</a>
+            </div>
+        </div>
+
+        <div class="auth-card" style="margin-bottom: 20px;">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h3>Status: <span style="color:var(--purple-700);">{{ order.order_status }}</span></h3>
+                    <p class="section-subtitle">Courier: {{ order.courier_partner }}</p>
+                    {% if order.estimated_delivery and order.order_status != 'Cancelled' %}
+                    <p class="section-subtitle">Arriving by <strong>{{ order.estimated_delivery.strftime('%d %B %Y') }}</strong> &bull; Expected between 10 AM and 2 PM (3–5 days)</p>
+                    {% endif %}
+                </div>
+                {% if can_cancel %}
+                <form method="post" action="{{ url_for('main.cancel_order', order_number=order.order_number) }}" onsubmit="return confirm('Are you sure you want to cancel this order?');" style="display:flex; gap:8px; align-items:center;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="reason" class="form-control" style="width:auto;">
+                        <option value="Ordered by mistake">Ordered by mistake</option>
+                        <option value="Found a better price">Found a better price</option>
+                        <option value="Delivery taking too long">Delivery taking too long</option>
+                        <option value="Changed my mind">Changed my mind</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-danger">Cancel Order</button>
+                </form>
+                {% endif %}
+            </div>
+
+            {% if order.order_status == 'Cancelled' %}
+            <div class="flash-alert flash-error" style="margin-top:14px;">
+                <div>
+                    <strong>Cancelled</strong> on {{ order.cancelled_at.strftime('%d %b %Y, %I:%M %p') if order.cancelled_at else '' }}<br>
+                    Reason: {{ order.cancellation_reason }}
+                    {% if order.refund_status %}
+                    <br>Refund: {{ order.refund_status }}
+                    {% if order.refund_amount %} ({{ order.refund_amount | inr }}){% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if order.order_status == 'Delivered' and not order.return_status %}
+            <form method="post" action="{{ url_for('main.request_return', order_number=order.order_number) }}" style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="reason" class="form-control" style="width:auto;">
+                    <option value="Damaged or defective product">Damaged or defective product</option>
+                    <option value="Wrong item delivered">Wrong item delivered</option>
+                    <option value="Size or fit issue">Size or fit issue</option>
+                    <option value="Other">Other</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline">Request Return</button>
+            </form>
+            {% endif %}
+
+            {% if order.return_status %}
+            <div class="flash-alert flash-info" style="margin-top:14px;">
+                <div>
+                    <strong>{{ order.return_status }}</strong> — Reason: {{ order.return_reason }}
+                    {% if order.refund_status %}<br>Refund: {{ order.refund_status }}{% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <p style="margin-top:14px; white-space:pre-line;"><strong>Delivery Address:</strong><br>{{ order.address_snapshot }}</p>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Product</th><th>Variant</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.variant_info }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.unit_price | inr }}</td>
+                        <td><strong>{{ item.total_price | inr }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="auth-card" style="margin-top:16px;">
+            <table class="specs-table">
+                <tr><th>Subtotal</th><td>{{ order.subtotal | inr }}</td></tr>
+                {% if order.discount_amount and order.discount_amount > 0 %}
+                <tr><th>Coupon Discount ({{ order.coupon_code }})</th><td style="color:var(--success);">-{{ order.discount_amount | inr }}</td></tr>
+                {% endif %}
+                <tr><th>Delivery Charges</th><td>{% if order.shipping_fee == 0 %}FREE{% else %}{{ order.shipping_fee | inr }}{% endif %}</td></tr>
+                <tr><th>Final Payable Amount</th><td><strong>{{ order.total_amount | inr }}</strong></td></tr>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

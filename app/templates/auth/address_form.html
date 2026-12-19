@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{% if address %}Edit Address{% else %}Add Address{% endif %} — RIVO{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="container" style="max-width: 680px;">
+        <div class="section-header">
+            <h1 class="section-title">{% if address %}Edit Delivery Address{% else %}Add Delivery Address{% endif %}</h1>
+            <a href="{{ url_for('auth.addresses') }}" class="text-link">&larr; Back to Addresses</a>
+        </div>
+
+        <form method="post" novalidate class="auth-card">
+            {{ form.hidden_tag() }}
+            <div class="form-row-2">
+                <div class="form-group">
+                    {{ form.full_name.label(class="form-label") }}
+                    {{ form.full_name(class="form-control") }}
+                    {% for error in form.full_name.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="form-group">
+                    {{ form.mobile_number.label(class="form-label") }}
+                    {{ form.mobile_number(class="form-control", placeholder="10-digit mobile") }}
+                    {% for error in form.mobile_number.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    {{ form.pin_code.label(class="form-label") }}
+                    {{ form.pin_code(class="form-control", placeholder="6-digit PIN code") }}
+                    {% for error in form.pin_code.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="form-group">
+                    {{ form.address_type.label(class="form-label") }}
+                    {{ form.address_type(class="form-control") }}
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    {{ form.house_no.label(class="form-label") }}
+                    {{ form.house_no(class="form-control") }}
+                    {% for error in form.house_no.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="form-group">
+                    {{ form.street.label(class="form-label") }}
+                    {{ form.street(class="form-control") }}
+                    {% for error in form.street.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                {{ form.area.label(class="form-label") }}
+                {{ form.area(class="form-control") }}
+                {% for error in form.area.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    {{ form.city.label(class="form-label") }}
+                    {{ form.city(class="form-control") }}
+                    {% for error in form.city.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </div>
+                <div class="form-group">
+                    {{ form.state.label(class="form-label") }}
+                    {{ form.state(class="form-control") }}
+                    {% for error in form.state.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                {{ form.landmark.label(class="form-label") }}
+                {{ form.landmark(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    {{ form.is_default() }}
+                    <span>Set as default delivery address</span>
+                </label>
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-lg btn-block") }}
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "seller/base_seller.html" %}
+{% block title %}Inventory — RIVO Seller{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:18px;">Inventory Management</h1>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Product</th><th>Price</th><th>Status</th><th>Stock</th></tr></thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td><strong>{{ p.name }}</strong></td>
+                <td>{{ p.effective_price | inr }}</td>
+                <td>
+                    {% if p.stock_quantity == 0 %}<span class="stock-pill out-stock">Out of Stock</span>
+                    {% elif p.stock_quantity < 5 %}<span class="stock-pill out-stock">Low Stock</span>
+                    {% else %}<span class="stock-pill in-stock">In Stock</span>{% endif %}
+                </td>
+                <td>
+                    <form method="post" class="inline-stock-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="product_id" value="{{ p.id }}">
+                        <input type="number" name="stock_quantity" value="{{ p.stock_quantity }}" min="0" class="stock-input">
+                        <button type="submit" class="btn btn-sm btn-outline">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align:center; padding:20px;">No products in inventory.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

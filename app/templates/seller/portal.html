@@ -1,0 +1,30 @@
+{% extends "seller/base_portal.html" %}
+{% block title %}Become a Seller — RIVO Seller Portal{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-content">
+            <span class="hero-badge">RIVO Seller Portal</span>
+            <h1 class="hero-title">Grow your business on RIVO.</h1>
+            <p class="hero-subtitle">
+                Reach thousands of shoppers across India with transparent 10% commission, easy inventory management, and reliable order fulfilment.
+            </p>
+            <div class="hero-cta-group">
+                <a href="{{ url_for('seller.register') }}" class="btn btn-primary btn-lg">Register as a Seller</a>
+                <a href="{{ url_for('seller.login') }}" class="btn btn-outline btn-lg">Seller Login</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-highlight-card">
+                <h3>Why Sell on RIVO?</h3>
+                <ul class="footer-list" style="margin-top:12px; color:var(--purple-50);">
+                    <li>&bull; Dedicated Seller Dashboard &amp; Analytics</li>
+                    <li>&bull; Low 10% Marketplace Commission</li>
+                    <li>&bull; Fast Indian PIN-code Delivery Network</li>
+                    <li>&bull; Admin-Verified Trusted Marketplace</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "seller/base_seller.html" %}
+{% block title %}Sales &amp; Earnings — RIVO Seller{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:18px;">Sales &amp; Earnings Report</h1>
+<div class="categories-grid" style="margin-bottom:24px;">
+    <div class="stat-box"><strong>{{ daily | inr }}</strong><span>Daily Sales</span></div>
+    <div class="stat-box"><strong>{{ weekly | inr }}</strong><span>Weekly Sales</span></div>
+    <div class="stat-box"><strong>{{ monthly | inr }}</strong><span>Monthly Sales</span></div>
+    <div class="stat-box"><strong>{{ units_sold }}</strong><span>Units Sold</span></div>
+    <div class="stat-box"><strong>{{ gross | inr }}</strong><span>Gross Sales</span></div>
+    <div class="stat-box"><strong>{{ commission | inr }}</strong><span>Commission (10%)</span></div>
+    <div class="stat-box"><strong>{{ net | inr }}</strong><span>Net Earnings</span></div>
+</div>
+{% endblock %}

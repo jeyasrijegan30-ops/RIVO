@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}RIVO — Smart Multi-Vendor Marketplace{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+    <!-- Top Utility Bar -->
+    <div class="utility-bar">
+        <div class="container utility-bar-inner">
+            <span>Free delivery on orders over $35 &bull; Verified Multi-Vendor Marketplace</span>
+            <div class="utility-links">
+                <a href="{{ url_for('seller.portal') }}"><strong>Become a Seller</strong></a>
+                <a href="#footer">Help &amp; Support</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <!-- Brand Logo -->
+            <a href="{{ url_for('main.index') }}" class="brand-logo" aria-label="RIVO Home">
+                <span class="brand-mark">R</span>
+                <span class="brand-stack">
+                    <span class="brand-name">RIVO</span>
+                    <span class="brand-tagline">Everything, One Place.</span>
+                </span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Primary navigation">
+                <a href="{{ url_for('main.index') }}" class="nav-item">Home</a>
+                <a href="{{ url_for('main.product_list') }}" class="nav-item">Products</a>
+                <a href="{{ url_for('main.index') }}#popular-categories" class="nav-item">Categories</a>
+            </nav>
+
+            <!-- Location Selector -->
+            <button type="button" class="location-btn" id="openLocationModal" aria-label="Select delivery location">
+                <i data-lucide="map-pin" class="icon-sm"></i>
+                <div class="location-text">
+                    <span class="location-label">Deliver to</span>
+                    <span class="location-value" id="selectedLocation">Bengaluru 560001</span>
+                </div>
+                <i data-lucide="chevron-down" class="icon-xs"></i>
+            </button>
+
+            <!-- Search Bar -->
+            <form action="{{ url_for('main.product_list') }}" method="get" class="search-form" role="search" autocomplete="off">
+                {% if active_category %}
+                <input type="hidden" name="category" value="{{ active_category }}">
+                {% endif %}
+                <input
+                    type="search"
+                    name="q"
+                    id="globalSearchInput"
+                    value="{{ search_query or '' }}"
+                    class="search-input"
+                    placeholder="Search products, brands, or categories..."
+                    aria-label="Search products"
+                >
+                <button type="submit" class="search-btn" aria-label="Search">
+                    <i data-lucide="search" class="icon-sm"></i>
+                    <span class="search-btn-text">Search</span>
+                </button>
+                <div class="search-suggestions" id="searchSuggestions" hidden></div>
+            </form>
+
+            <!-- Header Actions -->
+            <nav class="header-actions" aria-label="Account and shopping actions">
+                <a href="{{ url_for('main.cart') }}" class="icon-action" aria-label="Shopping Cart" title="Cart">
+                    <i data-lucide="shopping-cart" class="icon-md"></i>
+                    <span class="badge-count" id="cartCount">{{ cart_count }}</span>
+                </a>
+
+                {% if is_customer_session %}
+                    <div class="profile-dropdown" id="notifDropdown">
+                        <button type="button" class="icon-action" id="notifBellBtn" aria-label="Notifications" title="Notifications">
+                            <i data-lucide="bell" class="icon-md"></i>
+                            <span class="badge-count" id="notifCount">{{ notif_count }}</span>
+                        </button>
+                        <div class="profile-dropdown-menu" id="notifDropdownMenu" hidden style="min-width:290px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-bottom:1px solid var(--gray-200);">
+                                <strong style="font-size:0.88rem;">Notifications</strong>
+                                <button type="button" id="markAllNotifBtn" class="text-link" style="background:none; border:none; cursor:pointer; font-size:0.8rem;">Mark all read</button>
+                            </div>
+                            <div id="notifListBody" style="max-height:260px; overflow-y:auto;"></div>
+                            <div style="padding:8px 14px; border-top:1px solid var(--gray-200); text-align:center;">
+                                <a href="{{ url_for('main.notifications') }}" class="text-link" style="font-size:0.84rem;">View all notifications</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <button type="button" class="profile-dropdown-btn" id="profileDropdownBtn" aria-expanded="false" aria-haspopup="true">
+                            <i data-lucide="user" class="icon-sm"></i>
+                            <span>{{ current_user.full_name.split()[0] }}</span>
+                            <i data-lucide="chevron-down" class="icon-xs"></i>
+                        </button>
+                        <div class="profile-dropdown-menu" id="profileDropdownMenu" hidden>
+                            <a href="{{ url_for('auth.account') }}" class="dropdown-item">My Profile</a>
+                            <a href="{{ url_for('auth.addresses') }}" class="dropdown-item">My Address</a>
+                            <a href="{{ url_for('main.orders') }}" class="dropdown-item">My Orders</a>
+                            <a href="{{ url_for('main.wishlist') }}" class="dropdown-item">Wishlist ({{ wishlist_count }})</a>
+                            <a href="#footer" class="dropdown-item">Contact Us</a>
+                            {% if current_user.role == 'admin' %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="dropdown-item">Admin Dashboard</a>
+                            {% endif %}
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('auth.logout') }}" class="dropdown-item dropdown-danger">Logout</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="action-link">
+                        <i data-lucide="user" class="icon-sm"></i>
+                        <span>Login</span>
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
+                {% endif %}
+            </nav>
+
+            <!-- Mobile Menu Toggle -->
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+                <i data-lucide="menu" class="icon-md"></i>
+            </button>
+        </div>
+
+        <!-- Category Navigation Bar -->
+        <nav class="category-nav" aria-label="Product categories">
+            <div class="container category-nav-inner">
+                <a href="{{ url_for('main.product_list') }}" class="cat-link {% if not active_category %}active{% endif %}">All Products</a>
+                <a href="{{ url_for('main.category_page', slug='mobiles-and-electronics') }}" class="cat-link {% if active_category == 'mobiles-and-electronics' %}active{% endif %}">Mobiles &amp; Electronics</a>
+                <a href="{{ url_for('main.category_page', slug='fashion') }}" class="cat-link {% if active_category == 'fashion' %}active{% endif %}">Fashion</a>
+                <a href="{{ url_for('main.category_page', slug='home-and-kitchen') }}" class="cat-link {% if active_category == 'home-and-kitchen' %}active{% endif %}">Home &amp; Kitchen</a>
+                <a href="{{ url_for('main.category_page', slug='beauty-and-personal-care') }}" class="cat-link {% if active_category == 'beauty-and-personal-care' %}active{% endif %}">Beauty &amp; Personal Care</a>
+                <a href="{{ url_for('main.category_page', slug='grocery') }}" class="cat-link {% if active_category == 'grocery' %}active{% endif %}">Grocery</a>
+                <a href="{{ url_for('main.category_page', slug='footwear') }}" class="cat-link {% if active_category == 'footwear' %}active{% endif %}">Footwear</a>
+                <a href="{{ url_for('main.category_page', slug='books-and-stationery') }}" class="cat-link {% if active_category == 'books-and-stationery' %}active{% endif %}">Books &amp; Stationery</a>
+                <a href="{{ url_for('main.category_page', slug='toys-and-sports') }}" class="cat-link {% if active_category == 'toys-and-sports' %}active{% endif %}">Toys &amp; Sports</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-alert flash-{{ category }}" role="alert">
+                        <span>{{ message }}</span>
+                        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="brand-logo footer-logo">
+                    <span class="brand-mark">R</span>
+                    <span class="brand-name">RIVO</span>
+                </div>
+                <p class="footer-desc">
+                    Everything, One Place. A trusted multi-category marketplace connecting verified Indian brands and sellers with everyday shoppers.
+                </p>
+            </div>
+            <div>
+                <h3 class="footer-heading">Useful Links</h3>
+                <ul class="footer-list">
+                    <li><a href="{{ url_for('main.index') }}">Home</a></li>
+                    <li><a href="{{ url_for('main.product_list') }}">All Products</a></li>
+                    <li><a href="{{ url_for('main.category_page', slug='fashion') }}">Fashion</a></li>
+                    <li><a href="{{ url_for('main.category_page', slug='beauty-and-personal-care') }}">Beauty &amp; Personal Care</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="footer-heading">Customer Support</h3>
+                <ul class="footer-list">
+                    <li><a href="{{ url_for('main.orders') }}">Track Your Order</a></li>
+                    <li><a href="{{ url_for('auth.account') }}">My Account</a></li>
+                    <li><a href="{{ url_for('main.cart') }}">Shopping Cart</a></li>
+                    <li><a href="{{ url_for('seller.portal') }}">Become a Seller</a></li>
+                    <li><a href="#footer">Privacy Policy &amp; Terms</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="footer-heading">Contact Us</h3>
+                <ul class="footer-list">
+                    <li><span>Location: India</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-inner">
+                <span>&copy; 2026 RIVO Marketplace. All rights reserved.</span>
+                <span>Shop Smart. Shop with Confidence.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Location Selector Modal -->
+    <div class="modal-backdrop" id="locationModal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
+            <div class="modal-header">
+                <h2 id="locationModalTitle">Choose Your Delivery Location</h2>
+                <button type="button" class="modal-close" id="closeLocationModal" aria-label="Close">&times;</button>
+            </div>
+            <p class="modal-subtitle">Select a city or enter your postal code for accurate delivery estimates.</p>
+            <div class="city-chips">
+                <button type="button" class="city-chip" data-city="Bengaluru 560001">Bengaluru 560001</button>
+                <button type="button" class="city-chip" data-city="Mumbai 400001">Mumbai 400001</button>
+                <button type="button" class="city-chip" data-city="New Delhi 110001">New Delhi 110001</button>
+                <button type="button" class="city-chip" data-city="Hyderabad 500001">Hyderabad 500001</button>
+            </div>
+            <form id="customLocationForm" class="custom-location-form">
+                <input type="text" id="customLocationInput" placeholder="Enter city or PIN code" required>
+                <button type="submit" class="btn btn-primary">Apply</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

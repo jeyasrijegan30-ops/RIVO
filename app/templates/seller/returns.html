@@ -1,0 +1,36 @@
+{% extends "seller/base_seller.html" %}
+{% block title %}Return Requests — RIVO Seller{% endblock %}
+{% block content %}
+<h1 class="section-title" style="margin-bottom:18px;">Return Requests</h1>
+<div class="admin-table-wrap">
+    <table class="admin-table">
+        <thead><tr><th>Order ID</th><th>Return Status</th><th>Customer Reason</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td><strong>{{ o.order_number }}</strong></td>
+                <td><span class="stock-pill {% if 'Rejected' in o.return_status %}out-stock{% else %}in-stock{% endif %}">{{ o.return_status }}</span></td>
+                <td>{{ o.return_reason }}</td>
+                <td class="admin-actions-cell">
+                    {% if o.return_status == 'Return Requested' %}
+                    <form method="post" action="{{ url_for('seller.approve_return', order_number=o.order_number) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('seller.reject_return', order_number=o.order_number) }}" style="display:flex; gap:6px;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="text" name="reason" placeholder="Rejection reason" class="form-control" style="max-width:160px;" required>
+                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                    </form>
+                    {% else %}
+                    <span class="section-subtitle">Processed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align:center; padding:20px;">No return requests yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

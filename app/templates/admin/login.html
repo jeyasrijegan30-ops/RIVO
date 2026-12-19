@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — RIVO{% endblock %}
+{% block content %}
+<section class="auth-section">
+    <div class="container auth-container">
+        <div class="auth-card">
+            <h1 class="auth-title">RIVO Admin Login</h1>
+            <p class="auth-subtitle">Authorized administrators only.</p>
+            <form method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group"><label class="form-label">Admin Email</label><input type="email" name="email" class="form-control" required></div>
+                <div class="form-group"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In to Admin</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

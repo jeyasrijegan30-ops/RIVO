@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RIVO Admin{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner" style="justify-content:space-between;">
+            <a href="{{ url_for('admin.dashboard') }}" class="brand-logo">
+                <span class="brand-mark">R</span>
+                <span class="brand-stack">
+                    <span class="brand-name">RIVO Admin</span>
+                    <span class="brand-tagline">Marketplace Control Center</span>
+                </span>
+            </a>
+            <div class="header-actions">
+                <a href="{{ url_for('main.index') }}" class="action-link">View Storefront</a>
+                <a href="{{ url_for('admin.logout') }}" class="btn btn-outline btn-sm">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container flash-container">
+                {% for cat, msg in messages %}
+                <div class="flash-alert flash-{{ cat }}"><span>{{ msg }}</span></div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <section class="section-block">
+        <div class="container catalog-layout">
+            <aside class="filters-sidebar">
+                <h2 style="color:var(--purple-900); margin-bottom:14px;">Admin Menu</h2>
+                <ul class="sidebar-link-list" style="gap:10px;">
+                    <li><a href="{{ url_for('admin.dashboard') }}">Dashboard Overview</a></li>
+                    <li><a href="{{ url_for('admin.manage_sellers') }}">Seller Management</a></li>
+                    <li><a href="{{ url_for('admin.manage_customers') }}">Customer Management</a></li>
+                    <li><a href="{{ url_for('admin.manage_products') }}">Product Management</a></li>
+                    <li><a href="{{ url_for('admin.bulk_image_import') }}">Bulk Image Importer</a></li>
+                    <li><a href="{{ url_for('admin.manage_categories_brands') }}">Categories &amp; Brands</a></li>
+                    <li><a href="{{ url_for('admin.manage_orders') }}">Orders &amp; Refunds</a></li>
+                    <li><a href="{{ url_for('admin.manage_coupons') }}">Coupons</a></li>
+                    <li><a href="{{ url_for('admin.manage_banners') }}">Banners</a></li>
+                    <li><a href="{{ url_for('admin.reports') }}">Reports &amp; CSV</a></li>
+                    <li><a href="{{ url_for('admin.logout') }}" style="color:var(--danger);">Logout</a></li>
+                </ul>
+            </aside>
+            <div class="catalog-main">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </section>
+</body>
+</html>
